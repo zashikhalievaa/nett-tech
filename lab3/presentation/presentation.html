@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ru-RU">
+<head>
+  <meta charset="utf-8">
+  <meta name="generator" content="pandoc">
+  <meta name="author" content="Шихалиева Зурият Арсеновна">
+  <title>Сетевые технологии</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="https://unpkg.com/reveal.js@^4//dist/reset.css">
+  <link rel="stylesheet" href="https://unpkg.com/reveal.js@^4//dist/reveal.css">
+  <style>
+    .reveal .sourceCode {  /* see #7635 */
+      overflow: visible;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="https://unpkg.com/reveal.js@^4//dist/theme/metropolis.css" id="theme">
+  
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide">
+  <h1 class="title">Сетевые технологии</h1>
+  <p class="subtitle">Анализ трафика в Wireshark</p>
+  <p class="author">Шихалиева Зурият Арсеновна</p>
+  <p class="institute">Российский университет дружбы народов, Москва,
+Россия</p>
+  <p class="date">12 декабря 2025</p>
+</section>
+
+<section>
+<section id="цель-работы" class="title-slide slide level1">
+<h1>Цель работы</h1>
+
+</section>
+<section id="основная-цель" class="slide level2">
+<h2>Основная цель</h2>
+<p>Изучение кадров Ethernet и анализ PDU протоколов транспортного и
+прикладного уровней стека TCP/IP с использованием анализатора сетевого
+трафика Wireshark.</p>
+</section></section>
+<section>
+<section id="mac-адресация" class="title-slide slide level1">
+<h1>MAC-адресация</h1>
+
+</section>
+<section id="получение-параметров-сети" class="slide level2">
+<h2>Получение параметров сети</h2>
+<ul>
+<li>Анализ параметров сетевого соединения с помощью ipconfig</li>
+<li>Определение IPv4-адреса, маски подсети и шлюза по умолчанию</li>
+<li>Получение MAC-адреса сетевого интерфейса</li>
+</ul>
+<figure>
+<img data-src="image/1.png" style="width:80.0%"
+alt="Вывод параметров сетевого интерфейса" />
+<figcaption aria-hidden="true">Вывод параметров сетевого
+интерфейса</figcaption>
+</figure>
+</section>
+<section id="проверка-доступности-шлюза" class="slide level2">
+<h2>Проверка доступности шлюза</h2>
+<ul>
+<li>Отправка ICMP эхо-запросов на шлюз по умолчанию</li>
+<li>Потери пакетов отсутствуют</li>
+<li>Минимальное время отклика</li>
+</ul>
+<figure>
+<img data-src="image/2.png" style="width:70.0%"
+alt="Ping шлюза по умолчанию" />
+<figcaption aria-hidden="true">Ping шлюза по умолчанию</figcaption>
+</figure>
+</section>
+<section id="анализ-структуры-mac-адреса" class="slide level2">
+<h2>Анализ структуры MAC-адреса</h2>
+<ul>
+<li>MAC-адрес представлен в шестнадцатеричном формате</li>
+<li>Первые 3 байта — OUI (идентификатор производителя)</li>
+<li>Последние 3 байта — идентификатор сетевого интерфейса</li>
+</ul>
+<p>Тип адреса:</p>
+<ul>
+<li>индивидуальный (unicast)</li>
+<li>глобально администрируемый</li>
+</ul>
+</section></section>
+<section>
+<section id="канальный-уровень" class="title-slide slide level1">
+<h1>Канальный уровень</h1>
+
+</section>
+<section id="icmp-echo-request" class="slide level2">
+<h2>ICMP Echo Request</h2>
+<ul>
+<li>Тип кадра: Ethernet II</li>
+<li>Длина кадра: 74 байта</li>
+<li>MAC-адрес источника — компьютер</li>
+<li>MAC-адрес назначения — шлюз</li>
+</ul>
+<figure>
+<img data-src="image/3.png" style="width:85.0%"
+alt="ICMP Echo Request" />
+<figcaption aria-hidden="true">ICMP Echo Request</figcaption>
+</figure>
+</section>
+<section id="icmp-echo-reply" class="slide level2">
+<h2>ICMP Echo Reply</h2>
+<ul>
+<li>Ответ от шлюза по умолчанию</li>
+<li>MAC-адреса источника и назначения поменяны местами</li>
+<li>Тип MAC-адресов — индивидуальные</li>
+</ul>
+<figure>
+<img data-src="image/4.png" style="width:85.0%" alt="ICMP Echo Reply" />
+<figcaption aria-hidden="true">ICMP Echo Reply</figcaption>
+</figure>
+</section>
+<section id="анализ-arp" class="slide level2">
+<h2>Анализ ARP</h2>
+<ul>
+<li>ARP-запрос для определения MAC-адреса по IP</li>
+<li>Целевой MAC-адрес отсутствует</li>
+<li>Используется протокол Ethernet II</li>
+</ul>
+<figure>
+<img data-src="image/5.png" style="width:85.0%" alt="ARP-запрос" />
+<figcaption aria-hidden="true">ARP-запрос</figcaption>
+</figure>
+</section></section>
+<section>
+<section id="взаимодействие-с-удалённым-узлом"
+class="title-slide slide level1">
+<h1>Взаимодействие с удалённым узлом</h1>
+
+</section>
+<section id="ping-внешнего-ресурса" class="slide level2">
+<h2>Ping внешнего ресурса</h2>
+<ul>
+<li>Выполнен ping доменного имени yandex.ru</li>
+<li>Имя успешно разрешено в IP-адрес</li>
+<li>Потери пакетов отсутствуют</li>
+</ul>
+<figure>
+<img data-src="image/6.png" style="width:75.0%" alt="Ping yandex.ru" />
+<figcaption aria-hidden="true">Ping yandex.ru</figcaption>
+</figure>
+</section>
+<section id="icmp-при-обращении-во-внешнюю-сеть" class="slide level2">
+<h2>ICMP при обращении во внешнюю сеть</h2>
+<ul>
+<li>На канальном уровне кадр отправляется на MAC-адрес шлюза</li>
+<li>Реальный адрес назначения указан на сетевом уровне</li>
+</ul>
+<figure>
+<img data-src="image/7.png" style="width:85.0%"
+alt="ICMP Echo Request к удалённому узлу" />
+<figcaption aria-hidden="true">ICMP Echo Request к удалённому
+узлу</figcaption>
+</figure>
+</section></section>
+<section>
+<section id="транспортный-уровень" class="title-slide slide level1">
+<h1>Транспортный уровень</h1>
+
+</section>
+<section id="анализ-http-трафика" class="slide level2">
+<h2>Анализ HTTP-трафика</h2>
+<ul>
+<li>Переход на сайт info.cern.ch</li>
+<li>Использование фильтра http</li>
+<li>Обнаружены HTTP GET-запросы и ответы 200 OK</li>
+</ul>
+<figure>
+<img data-src="image/9.png" style="width:85.0%" alt="HTTP-трафик" />
+<figcaption aria-hidden="true">HTTP-трафик</figcaption>
+</figure>
+</section>
+<section id="tcp-при-передаче-http" class="slide level2">
+<h2>TCP при передаче HTTP</h2>
+<ul>
+<li>Используется порт 80</li>
+<li>Установлены флаги PSH и ACK</li>
+<li>Передача полезной нагрузки приложения</li>
+</ul>
+<figure>
+<img data-src="image/10.png" style="width:85.0%"
+alt="TCP-сегмент с HTTP" />
+<figcaption aria-hidden="true">TCP-сегмент с HTTP</figcaption>
+</figure>
+</section>
+<section id="анализ-dns" class="slide level2">
+<h2>Анализ DNS</h2>
+<ul>
+<li>Использование фильтра dns</li>
+<li>Протокол транспортного уровня — UDP</li>
+<li>Порт назначения — 53</li>
+</ul>
+<figure>
+<img data-src="image/11.png" style="width:85.0%" alt="DNS-запросы" />
+<figcaption aria-hidden="true">DNS-запросы</figcaption>
+</figure>
+</section>
+<section id="dns-ответы" class="slide level2">
+<h2>DNS-ответы</h2>
+<ul>
+<li>DNS-сервер возвращает IP-адрес</li>
+<li>Возможны записи типа CNAME</li>
+<li>Передача осуществляется по UDP</li>
+</ul>
+<figure>
+<img data-src="image/12.png" style="width:85.0%" alt="DNS-ответ" />
+<figcaption aria-hidden="true">DNS-ответ</figcaption>
+</figure>
+</section>
+<section id="анализ-quic" class="slide level2">
+<h2>Анализ QUIC</h2>
+<ul>
+<li>QUIC работает поверх UDP</li>
+<li>Используется порт 443</li>
+<li>Данные передаются в зашифрованном виде</li>
+</ul>
+<figure>
+<img data-src="image/13.png" style="width:85.0%" alt="QUIC-трафик" />
+<figcaption aria-hidden="true">QUIC-трафик</figcaption>
+</figure>
+</section>
+<section id="quic-handshake" class="slide level2">
+<h2>QUIC Handshake</h2>
+<ul>
+<li>Используются пакеты Initial и Handshake</li>
+<li>Применяются идентификаторы соединений</li>
+<li>Расшифровка невозможна без ключей</li>
+</ul>
+<figure>
+<img data-src="image/14.png" style="width:85.0%" alt="QUIC Handshake" />
+<figcaption aria-hidden="true">QUIC Handshake</figcaption>
+</figure>
+</section></section>
+<section>
+<section id="tcp-handshake" class="title-slide slide level1">
+<h1>TCP Handshake</h1>
+
+</section>
+<section id="установление-tcp-соединения" class="slide level2">
+<h2>Установление TCP-соединения</h2>
+<ul>
+<li>SYN — запрос на установление соединения</li>
+<li>SYN, ACK — подтверждение сервера</li>
+<li>ACK — завершение установки соединения</li>
+</ul>
+<figure>
+<img data-src="image/15.png" style="width:85.0%" alt="TCP Handshake" />
+<figcaption aria-hidden="true">TCP Handshake</figcaption>
+</figure>
+</section>
+<section id="график-потока-tcp" class="slide level2">
+<h2>График потока TCP</h2>
+<ul>
+<li>Визуализация обмена сегментами</li>
+<li>Отображение флагов TCP</li>
+<li>Корректное завершение соединения</li>
+</ul>
+<figure>
+<img data-src="image/16.png" style="width:90.0%"
+alt="График потока TCP" />
+<figcaption aria-hidden="true">График потока TCP</figcaption>
+</figure>
+</section></section>
+<section>
+<section id="итоги" class="title-slide slide level1">
+<h1>Итоги</h1>
+
+</section>
+<section id="основные-результаты" class="slide level2">
+<h2>Основные результаты</h2>
+<ul>
+<li>Изучены принципы MAC-адресации</li>
+<li>Проанализированы ARP и ICMP на канальном уровне</li>
+<li>Исследованы протоколы TCP, UDP и QUIC</li>
+<li>Рассмотрены HTTP- и DNS-соединения</li>
+<li>Проанализирован TCP handshake и график потока</li>
+</ul>
+</section></section>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/reveal.js@^4//dist/reveal.js"></script>
+
+  <!-- reveal.js plugins -->
+  <script src="https://unpkg.com/reveal.js@^4//plugin/notes/notes.js"></script>
+  <script src="https://unpkg.com/reveal.js@^4//plugin/search/search.js"></script>
+  <script src="https://unpkg.com/reveal.js@^4//plugin/zoom/zoom.js"></script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+        // Display controls in the bottom right corner
+        controls: true,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: true,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: false,
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: false,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: true,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'default',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: true,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'slide',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'fade',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // reveal.js plugins
+        plugins: [
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    </body>
+</html>
